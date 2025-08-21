@@ -27,10 +27,10 @@ class MainController extends Controller
 
         // Get Selected Operations
         $operations = [];
-        $operations[] = $request->check_sum ? 'sum' : '';
-        $operations[] = $request->check_subtraction ? 'subtraction' : '';
-        $operations[] = $request->check_multiplication ? 'multiplication' : '';
-        $operations[] = $request->check_division ? 'division' : '';
+        if($request->check_sum) { $operations[] = 'sum'; }
+        if($request->check_subtraction)  { $operations[] = 'subtraction'; }
+        if($request->check_multiplication)  { $operations[] = 'multiplication'; }
+        if($request->check_division)  { $operations[] = 'division'; }
 
         // Get min and max (Interval)
         $min = $request->number_one;
@@ -59,16 +59,28 @@ class MainController extends Controller
                     $solution = $number1 - $number2;
                     break;
                 case 'multiplication':
-                    $exercise = "$number1 * $number2 = ";
+                    $exercise = "$number1 x $number2 = ";
                     $solution = $number1 * $number2;
                     break;
                 case 'division':
-                    $exercise = "$number1 / $number2 = ";
+
+                    // avoid division by zero
+                    if($number2 == 0) {
+                        $number2 = 1;
+                    }
+
+                    $exercise = "$number1 : $number2 = ";
                     $solution = $number1 / $number2;
                     break;
             }
 
+            // if solution is a float, round it to 2 decimal places
+            if(is_float($solution)) {
+                $solution = round($solution, 2);
+            }
+
             $exercises[] = [
+                'operation' => $operation,
                 'exercise_number' => $index,
                 'exercise' => $exercise,
                 'solution' => "$exercise $solution"
