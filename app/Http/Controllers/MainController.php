@@ -12,7 +12,7 @@ class MainController extends Controller
         return view('home');
     }
 
-    public function generateExercises(Request $request)
+    public function generateExercises(Request $request) : View
     {
         // Form Validation
         $request->validate([
@@ -63,7 +63,6 @@ class MainController extends Controller
                     $solution = $number1 * $number2;
                     break;
                 case 'division':
-
                     // avoid division by zero
                     if($number2 == 0) {
                         $number2 = 1;
@@ -86,7 +85,8 @@ class MainController extends Controller
                 'solution' => "$exercise $solution"
             ];
         }
-        dd($exercises);
+        
+        return view('operations', ['exercises' => $exercises]);
     }
 
     public function printExercises()
