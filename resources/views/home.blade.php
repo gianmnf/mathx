@@ -94,8 +94,19 @@
 
     </form>
 
+    {{-- Validation Error --}}
+    @if($errors->any())
+        <div class="container">
+            <div class="row">
+                <div class="alert alert-danger text-center mt-3">
+                    Please select at least one operation. The Interval needs to be between 0 and 999. The number of exercises must be between 5 and 50.
+                </div>
+            </div>
+        </div>
+    @endif
+
     <footer class="text-center mt-5">
-        <p class="text-secondary">MathX &copy; <span class="text-info">[YEAR]</span></p>
+        <p class="text-secondary">MathX &copy; <span class="text-info">{{ date('Y') }}</span></p>
     </footer>
 
     <script src="{{ asset('assets/bootstrap/bootstrap.bundle.min.js') }}"></script>
