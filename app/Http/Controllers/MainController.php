@@ -12,7 +12,7 @@ class MainController extends Controller
         return view('home');
     }
 
-    public function generateExercises(Request $request) : View
+    public function generateExercises(Request $request): View
     {
         // Form Validation
         $request->validate([
@@ -27,10 +27,18 @@ class MainController extends Controller
 
         // Get Selected Operations
         $operations = [];
-        if($request->check_sum) { $operations[] = 'sum'; }
-        if($request->check_subtraction)  { $operations[] = 'subtraction'; }
-        if($request->check_multiplication)  { $operations[] = 'multiplication'; }
-        if($request->check_division)  { $operations[] = 'division'; }
+        if ($request->check_sum) {
+            $operations[] = 'sum';
+        }
+        if ($request->check_subtraction) {
+            $operations[] = 'subtraction';
+        }
+        if ($request->check_multiplication) {
+            $operations[] = 'multiplication';
+        }
+        if ($request->check_division) {
+            $operations[] = 'division';
+        }
 
         // Get min and max (Interval)
         $min = $request->number_one;
@@ -47,7 +55,7 @@ class MainController extends Controller
 
         // place exercises in session
         session(['exercises' => $exercises]);
-        
+
         return view('operations', ['exercises' => $exercises]);
     }
 
@@ -64,66 +72,91 @@ class MainController extends Controller
         echo '<h1>Math Exercises (' . env('APP_NAME') . ')</h1>';
         echo '<hr>';
 
-        foreach($exercises as $exercise) {
-            echo '<h2><small>' . str_pad($exercise['exercise_number'], 2, "0", STR_PAD_LEFT) . ' >> </small> ' . $exercise['exercise'] . '</h2>';
+        foreach ($exercises as $exercise) {
+            echo '<h2><small>' . $exercise['exercise_number'] . ' >> </small> ' . $exercise['exercise'] . '</h2>';
         }
 
         // solutions
         echo '<hr>';
         echo '<small>Answers</small><br>';
-        foreach($exercises as $exercise) {
-            echo '<small>' . str_pad($exercise['exercise_number'], 2, "0", STR_PAD_LEFT) . ' >> ' . $exercise['solution'] . '</small><br>';
+        foreach ($exercises as $exercise) {
+            echo '<small>' . $exercise['exercise_number'] . ' >> ' . $exercise['solution'] . '</small><br>';
         }
     }
 
     public function exportExercises()
     {
-        echo "Export exercises to a text file";
+        // check if exercises are in session
+        if (!session()->has('exercises')) {
+            return redirect()->route('home');
+        }
+
+        // create file to download the exercises
+        $exercises = session('exercises');
+
+        $filename = 'exercises_' . env('APP_NAME') . '_' . date('YmdHis') . '.txt';
+
+        $content = 'Math Exercises (' . env('APP_NAME') . ')' . "\n\n";
+
+        foreach ($exercises as $exercise) {
+            $content .= $exercise['exercise_number'] . ' > ' . $exercise['exercise'] . "\n";
+        }
+
+        // solutions
+        $content .= "\n";
+        $content .= 'Answers' . "\n" . str_repeat('-', 20) . "\n";
+        foreach ($exercises as $exercise) {
+            $content .= $exercise['exercise_number'] . ' > ' . $exercise['solution'] . "\n";
+        }
+
+        return response($content)
+            ->header('Content-Type', 'text/plain')
+            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
     }
 
     private function generateExercise($index, $operations, $min, $max): array
     {
         $operation = $operations[array_rand($operations)];
-            $number1 = rand($min, $max);
-            $number2 = rand($min, $max);
+        $number1 = rand($min, $max);
+        $number2 = rand($min, $max);
 
-            $exercise = '';
-            $solution = '';
+        $exercise = '';
+        $solution = '';
 
-            switch ($operation) {
-                case 'sum':
-                    $exercise = "$number1 + $number2 = ";
-                    $solution = $number1 + $number2;
-                    break;
-                case 'subtraction':
-                    $exercise = "$number1 - $number2 = ";
-                    $solution = $number1 - $number2;
-                    break;
-                case 'multiplication':
-                    $exercise = "$number1 x $number2 = ";
-                    $solution = $number1 * $number2;
-                    break;
-                case 'division':
-                    // avoid division by zero
-                    if($number2 == 0) {
-                        $number2 = 1;
-                    }
+        switch ($operation) {
+            case 'sum':
+                $exercise = "$number1 + $number2 = ";
+                $solution = $number1 + $number2;
+                break;
+            case 'subtraction':
+                $exercise = "$number1 - $number2 = ";
+                $solution = $number1 - $number2;
+                break;
+            case 'multiplication':
+                $exercise = "$number1 x $number2 = ";
+                $solution = $number1 * $number2;
+                break;
+            case 'division':
+                // avoid division by zero
+                if ($number2 == 0) {
+                    $number2 = 1;
+                }
 
-                    $exercise = "$number1 : $number2 = ";
-                    $solution = $number1 / $number2;
-                    break;
-            }
+                $exercise = "$number1 : $number2 = ";
+                $solution = $number1 / $number2;
+                break;
+        }
 
-            // if solution is a float, round it to 2 decimal places
-            if(is_float($solution)) {
-                $solution = round($solution, 2);
-            }
+        // if solution is a float, round it to 2 decimal places
+        if (is_float($solution)) {
+            $solution = round($solution, 2);
+        }
 
-            return [
-                'operation' => $operation,
-                'exercise_number' => $index,
-                'exercise' => $exercise,
-                'solution' => "$exercise $solution"
-            ];
+        return [
+            'operation' => $operation,
+            'exercise_number' => str_pad($index, 2, "0", STR_PAD_LEFT),
+            'exercise' => $exercise,
+            'solution' => "$exercise $solution"
+        ];
     }
 }
