@@ -42,7 +42,28 @@ class MainController extends Controller
         // Generate Exercises
         $exercises = [];
         for ($index = 1; $index <= $numberExercises; $index++) {
-            $operation = $operations[array_rand($operations)];
+            $exercises[] = $this->generateExercise($index, $operations, $min, $max);
+        }
+
+        // place exercises in session
+        session(['exercises' => $exercises]);
+        
+        return view('operations', ['exercises' => $exercises]);
+    }
+
+    public function printExercises()
+    {
+        echo "Print exercises on browser";
+    }
+
+    public function exportExercises()
+    {
+        echo "Export exercises to a text file";
+    }
+
+    private function generateExercise($index, $operations, $min, $max): array
+    {
+        $operation = $operations[array_rand($operations)];
             $number1 = rand($min, $max);
             $number2 = rand($min, $max);
 
@@ -78,24 +99,11 @@ class MainController extends Controller
                 $solution = round($solution, 2);
             }
 
-            $exercises[] = [
+            return [
                 'operation' => $operation,
                 'exercise_number' => $index,
                 'exercise' => $exercise,
                 'solution' => "$exercise $solution"
             ];
-        }
-        
-        return view('operations', ['exercises' => $exercises]);
-    }
-
-    public function printExercises()
-    {
-        echo "Print exercises on browser";
-    }
-
-    public function exportExercises()
-    {
-        echo "Export exercises to a text file";
     }
 }
